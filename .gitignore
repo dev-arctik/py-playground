@@ -32,3 +32,9 @@ turtle-*.png
 
 # Node (just in case)
 node_modules/
+
+# Browser-check screenshots
+playwright-screenshots/
+
+# pytest cache
+.pytest_cache/

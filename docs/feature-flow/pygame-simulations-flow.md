@@ -1,13 +1,13 @@
 # Flow: Pygame Simulations
 
-**Last Updated:** 2026-02-18
+**Last Updated:** 2026-12-09
 **Status:** Active
 
 ---
 
 ## Overview
 
-A unified system for running 11 Python pygame simulations in the browser using PyScript 2025.3.1 with pygame-ce (Pygame Community Edition compiled to WebAssembly). All simulations are served by a single shared player page that injects the correct Python script dynamically based on a URL parameter, rendering game output to an HTML5 `<canvas>` element. Nine simulations are standalone scripts with no external assets; two (First Game and Minesweeper) require `pyscript.toml` to map image assets into Pyodide's virtual filesystem.
+A unified system for running 12 Python pygame simulations in the browser using PyScript 2025.3.1 with pygame-ce (Pygame Community Edition compiled to WebAssembly). All simulations are served by a single shared player page that injects the correct Python script dynamically based on a URL parameter, rendering game output to an HTML5 `<canvas>` element. Nine simulations are standalone scripts with no external assets; two (First Game and Minesweeper) require `pyscript.toml` to map image assets into Pyodide's virtual filesystem; one (RGB Sierpinski Triangle) uses `pyscript.toml` to map a second Python module (`chaos.py`) so `main.py` can `import chaos`. RGB Sierpinski is an original sim, not a port of an older `dev-arctik` repo.
 
 ---
 
@@ -64,7 +64,7 @@ A unified system for running 11 Python pygame simulations in the browser using P
 │  3. OR 30s timeout fires as final fallback                               │
 │                                                                           │
 │  Alternative flow — No sim selected:                                     │
-│  pygame/index.html (no ?sim=) → Shows grid of all 11 sims as cards      │
+│  pygame/index.html (no ?sim=) → Shows grid of all 12 sims as cards      │
 │                                                                           │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
@@ -74,7 +74,7 @@ A unified system for running 11 Python pygame simulations in the browser using P
 ## User Flow
 
 1. User visits landing page at `index.html`
-2. User scrolls to "Pygame" section (11 simulation cards)
+2. User scrolls to "Pygame" section (12 simulation cards)
 3. User clicks a simulation card (e.g., "Moving Square")
 4. Browser navigates to `pygame/?sim=moving-square`
 5. Player page shows loading overlay with spinner while PyScript + Pyodide download (~15 MB on first visit)
@@ -83,7 +83,7 @@ A unified system for running 11 Python pygame simulations in the browser using P
 8. User interacts with the simulation via keyboard and/or mouse
 9. User clicks "Back to Gallery" to return to landing page
 
-**Edge case:** User navigates to `pygame/` with no `?sim=` parameter — player shows a grid of all 11 simulation cards as internal navigation
+**Edge case:** User navigates to `pygame/` with no `?sim=` parameter — player shows a grid of all 12 simulation cards as internal navigation
 
 ---
 
@@ -93,22 +93,22 @@ A unified system for running 11 Python pygame simulations in the browser using P
 
 | Component | File | Line(s) | Purpose |
 |-----------|------|---------|---------|
-| Landing page gallery | `index.html` | 83-139 | Pygame section with 11 cards linking to `pygame/?sim=<name>` |
-| Shared player page | `pygame/index.html` | 1-502 | Single-page player for all pygame sims; injects `<script type="py-game">` |
-| Sim metadata config | `pygame/index.html` | 14-26 | SIMS object mapping sim names to titles, descriptions, canvas sizes, and config flag |
-| URL param parsing | `pygame/index.html` | 28-33 | Reads `?sim=` param, sets `document.title` immediately |
+| Landing page gallery | `index.html` | 83-144 | Pygame section with 12 cards linking to `pygame/?sim=<name>` |
+| Shared player page | `pygame/index.html` | 1-504 | Single-page player for all pygame sims; injects `<script type="py-game">` |
+| Sim metadata config | `pygame/index.html` | 14-27 | SIMS object mapping sim names to titles, descriptions, canvas sizes, and config flag |
+| URL param parsing | `pygame/index.html` | 29-33 | Reads `?sim=` param, sets `document.title` immediately |
 | PyScript CSS import | `pygame/index.html` | 10 | `core.css` from PyScript CDN 2025.3.1 |
-| PyScript JS import | `pygame/index.html` | 34 | `core.js` as `type="module"` (always deferred) from CDN 2025.3.1 |
-| Canvas element | `pygame/index.html` | 391 | `<canvas id="canvas" tabindex="0">` — `tabindex` ensures keyboard focus without a click |
-| Loading overlay | `pygame/index.html` | 393-397 | Absolute-positioned overlay with spinner; sits above canvas until game starts |
-| Error state div | `pygame/index.html` | 400 | Hidden `<div id="error">` for displaying runtime errors |
-| Canvas dimension setup | `pygame/index.html` | 418-422 | Sets `canvas.width` and `canvas.height` from `meta.size` to match original `set_mode()` |
-| Script tag injection | `pygame/index.html` | 425-431 | Creates `<script type="py-game" src="${sim}/main.py">`, appends to body |
-| Config attribute injection | `pygame/index.html` | 428-430 | Adds `config="${sim}/pyscript.toml"` only when `meta.config === true` |
-| Loading hide — py:ready | `pygame/index.html` | 441 | `document.addEventListener('py:ready', hideLoading)` — primary trigger |
-| Loading hide — title poll | `pygame/index.html` | 444-447 | Polls `document.title` every 300ms; hides when `set_caption()` changes it |
-| Loading hide — timeout | `pygame/index.html` | 450 | 30-second ultimate fallback: `setTimeout(() => hideLoading(), 30000)` |
-| Sim listing fallback | `pygame/index.html` | 452-498 | When no `?sim=`, shows grid of 11 sim cards with "Pygame" badge for live sims |
+| PyScript JS import | `pygame/index.html` | 35 | `core.js` as `type="module"` (always deferred) from CDN 2025.3.1 |
+| Canvas element | `pygame/index.html` | 392 | `<canvas id="canvas" tabindex="0">` — `tabindex` ensures keyboard focus without a click |
+| Loading overlay | `pygame/index.html` | 394-398 | Absolute-positioned overlay with spinner; sits above canvas until game starts |
+| Error state div | `pygame/index.html` | 401 | Hidden `<div id="error">` for displaying runtime errors |
+| Canvas dimension setup | `pygame/index.html` | 419-423 | Sets `canvas.width` and `canvas.height` from `meta.size` to match original `set_mode()` |
+| Script tag injection | `pygame/index.html` | 426-432 | Creates `<script type="py-game" src="${sim}/main.py">`, appends to body |
+| Config attribute injection | `pygame/index.html` | 429-431 | Adds `config="${sim}/pyscript.toml"` only when `meta.config === true` |
+| Loading hide — py:ready | `pygame/index.html` | 442 | `document.addEventListener('py:ready', hideLoading)` — primary trigger |
+| Loading hide — title poll | `pygame/index.html` | 445-448 | Polls `document.title` every 300ms; hides when `set_caption()` changes it |
+| Loading hide — timeout | `pygame/index.html` | 451 | 30-second ultimate fallback: `setTimeout(() => hideLoading(), 30000)` |
+| Sim listing fallback | `pygame/index.html` | 453-501 | When no `?sim=`, shows grid of 12 sim cards with "Pygame" badge for live sims |
 
 ### API Routes
 
@@ -152,7 +152,7 @@ A unified system for running 11 Python pygame simulations in the browser using P
 
 Every `main.py` uses `async def main()` so the same file runs both in the browser and locally. The top-level try/except block detects the environment at import time.
 
-**File:** `pygame/moving-square/main.py:51-57` (pattern used by all 11 sims)
+**File:** `pygame/moving-square/main.py:51-57` (pattern used by all 12 sims)
 
 ```python
 # Detect environment: browser (Pyodide) has a running loop, local Python does not
@@ -193,7 +193,7 @@ All simulations replace blocking delays with `await asyncio.sleep()` to yield to
 | `pygame.time.delay(50)` | `await asyncio.sleep(0.05)` | 20 | Pendulum |
 | `clock.tick(27)` | `await asyncio.sleep(1/27)` | 27 | First Game |
 | `clock.tick(30)` | `await asyncio.sleep(1/30)` | 30 | Minesweeper |
-| `(none)` | `await asyncio.sleep(1/60)` | 60 | Sine Wave, Paint Random Color, Sierpinski Triangle |
+| `(none)` | `await asyncio.sleep(1/60)` | 60 | Sine Wave, Paint Random Color, Sierpinski Triangle, RGB Sierpinski Triangle |
 | Per-strip batch | `await asyncio.sleep(0.02)` per 10 rects | ~animation | RGB Strips |
 | Per-row batch | `await asyncio.sleep(0.05)` per row | ~animation | Paint Random Screen |
 
@@ -420,6 +420,37 @@ Dual-mode pattern at lines 473-478.
 
 ---
 
+### 12. RGB Sierpinski Triangle
+
+**Files:** `pygame/rgb-sierpinski/main.py` (animation and drawing), `pygame/rgb-sierpinski/chaos.py` (pure maths)
+**Config:** `pygame/rgb-sierpinski/pyscript.toml`
+**Canvas:** 600×540 (`pygame/index.html:26`, `config: true`)
+**Original repo:** none — original sim, not a port
+
+Chaos game with pure red, green and blue corners. Each dot is coloured by its barycentric weights, which are tracked alongside the position, so colours blend across the fractal: corners are pure red/green/blue and edge midpoints come out yellow/magenta/cyan. The black background (`main.py:12`) matches the player page's black canvas frame.
+
+The code is split in two so the maths can be tested without a display:
+
+| File | Role | Key functions |
+|------|------|---------------|
+| `chaos.py` | Pure maths, no pygame import | `step(point, weights, corner, k)` moves the point halfway to corner `k` and the weight vector halfway to unit vector `e_k` (`chaos.py:9-19`); `weights_to_rgb(w)` = `round(255*w/max(w))` (`chaos.py:22-26`) |
+| `main.py` | Animation and drawing | `async def main()` loop (`main.py:20-51`) |
+
+`weights_to_rgb` uses max-channel normalisation rather than averaging, so blended colours stay vivid instead of drifting to grey.
+
+Key details:
+- 250 points per frame (`main.py:13`), so the fractal visibly fills in over ~10 seconds, drawn with `win.set_at()` per pixel (`main.py:42`), then `await asyncio.sleep(1/60)` at line 51 (~60 FPS)
+- Stops plotting at 150,000 points (`main.py:14`, checked at line 38); the loop keeps running so the window stays responsive
+- Corners are redrawn each frame as radius-5 pure-colour circles (`main.py:46-47`) so they stay visible on top of the dots
+- Starts exactly on the red corner so the weights are true barycentric coordinates from the first step (`main.py:27`)
+- Spacebar or window close exits (`main.py:32-36`)
+- `from chaos import ...` (`main.py:9`) only works in the browser because `pyscript.toml` maps `chaos.py` (see "RGB Sierpinski Module Mapping" below)
+- Dual-mode pattern at lines 54-60
+
+**Unit tests:** `tests/test_rgb_sierpinski.py` covers `chaos.py` (corner and edge-midpoint colours, a step halving distance and weights, weights summing to 1 with RGB in range, and tracked weights matching barycentric coordinates computed from the position). Run with `poetry run pytest` (pytest is a Poetry dev dependency).
+
+---
+
 ## Asset Loading
 
 ### How pyscript.toml Works
@@ -442,6 +473,21 @@ Static hosting (GitHub Pages) does not support directory listing. There is no AP
 - Standing character: `standing.png` at line 52
 
 No `packages` declaration — audio is disabled, numpy is not used.
+
+### RGB Sierpinski Module Mapping
+
+**File:** `pygame/rgb-sierpinski/pyscript.toml`
+
+This is the first sim to split code across two `.py` files via `pyscript.toml` (Minesweeper, by contrast, was merged into one file). The `[files]` table maps a Python module instead of an image:
+
+```toml
+[files]
+"./chaos.py" = "./chaos.py"
+```
+
+PyScript writes `chaos.py` into Pyodide's working directory before `main.py` runs, so `from chaos import CORNER_WEIGHTS, step, weights_to_rgb` (`main.py:9`) resolves. No `packages` declaration — `chaos.py` is pure Python with no pygame import. Setting `config: true` in the SIMS entry (`pygame/index.html:26`) makes the player attach this file.
+
+---
 
 ### Minesweeper Asset Mapping
 
@@ -466,13 +512,14 @@ No `packages` declaration — numpy was eliminated from the converted code.
 | `pygame.font.SysFont('name', size)` | `pygame.font.Font(None, size)` | No system fonts in Pyodide/browser | `first-game/main.py:75,163`; `minesweeper/main.py:201,202,283` |
 | `pygame.time.delay(ms)` | `await asyncio.sleep(ms/1000)` | Blocking sleep freezes browser tab | All 9 simple sims |
 | `clock.tick(fps)` | `await asyncio.sleep(1/fps)` | Same reason; also Clock object not needed | `first-game/main.py:171`; `minesweeper/main.py:469` |
-| `pygame.quit()` | Removed entirely | Browser manages page lifecycle; calling `quit()` would tear down the Pyodide runtime | All 11 sims |
+| `pygame.quit()` | Removed entirely | Browser manages page lifecycle; calling `quit()` would tear down the Pyodide runtime | All 12 sims |
 | `sys.exit()` | Removed entirely | Would terminate Python interpreter, not just the game | `minesweeper/main.py` |
 | `pygame.mixer.Sound('file')` / `.play()` | `_NoSound()` stub | `pygame.mixer` unreliable in browser | `first-game/main.py:7-9,28-29` |
 | `pygame.mixer.music.load()` / `.play(-1)` | Commented out | Same reason | `first-game/main.py` (background music removed) |
-| `pygame.display.set_caption(title)` | Kept as-is | No visible effect in browser UI but preserves local execution and triggers player's title-poll to hide loading overlay | All 11 sims |
+| `pygame.display.set_caption(title)` | Kept as-is | No visible effect in browser UI but preserves local execution and triggers player's title-poll to hide loading overlay | All 12 sims |
 | `numpy.ndarray` for 2D grid | `[[Cell() for _ in range(w)] for _ in range(h)]` | Eliminates 15 MB Pyodide package download | `minesweeper/main.py:61` |
 | Multi-file imports (`from ui.renderer import`) | Merged into single file | No `__init__.py` in `ui/`; namespace packages unreliable in Pyodide | `minesweeper/main.py` |
+| Helper module split from `main.py` (`import chaos`) | Flat sibling module mapped into Pyodide's working dir via `[files]` in `pyscript.toml` | Works because `chaos.py` sits flat next to `main.py` (no package or `__init__.py` needed) and is pure Python | `rgb-sierpinski/pyscript.toml` |
 | Module-level class definitions that capture loaded images | Classes defined inside `async def main()` | Ensures image lists are in closure scope after `display.set_mode()` | `first-game/main.py:33-149` |
 | Blocking `while i < 200: delay(10)` in `hit()` | `async def hit()`: `for i in range(200): await asyncio.sleep(0.01)` | Blocking loops freeze the browser event loop | `first-game/main.py:66-85` |
 | `pygame.mouse.get_pos([x, y])` | Removed (dead code) | Incorrect API; `get_pos()` takes no arguments; result was never used | `paint-board/main.py` |
@@ -491,10 +538,11 @@ No `packages` declaration — numpy was eliminated from the converted code.
 - The game loop stops; the canvas freezes at its last rendered frame
 - No in-page error display (unlike the turtle player, which has a visible error-state div)
 
-**Asset loading failures (First Game / Minesweeper):**
+**Asset / module loading failures (First Game / Minesweeper / RGB Sierpinski):**
 - `pygame.image.load()` raises `FileNotFoundError` if a file is not listed in `pyscript.toml`
 - For Minesweeper: `load_images()` uses `os.path.exists()` before loading, falling back to drawn shapes if images are missing (`minesweeper/main.py:213-220`)
 - For First Game: no fallback — a missing sprite PNG will crash `main()` on startup
+- For RGB Sierpinski: if `chaos.py` is not listed in `pyscript.toml`, `from chaos import ...` raises `ModuleNotFoundError` at script start and the sim never runs
 
 **Error states:**
 - CDN unreachable → Loading overlay remains with spinner; no error shown
@@ -506,10 +554,10 @@ No `packages` declaration — numpy was eliminated from the converted code.
 ## Edge Cases
 
 **No `?sim=` Parameter:**
-- Player page shows internal sim listing (lines 452-498 in `pygame/index.html`)
+- Player page shows internal sim listing (lines 453-501 in `pygame/index.html`)
 - Canvas frame becomes transparent with no border
-- Grid of 11 sim cards displayed with "Pygame" badge for each
-- All 11 sims are marked implemented in the `implemented` Set at lines 466-470
+- Grid of 12 sim cards displayed with "Pygame" badge for each
+- All 12 sims are marked implemented in the `implemented` Set at lines 467-472
 
 **Invalid `?sim=` Parameter:**
 - `meta` is `undefined` → same path as no param (listing shown)
@@ -518,7 +566,7 @@ No `packages` declaration — numpy was eliminated from the converted code.
 **Canvas Sizing Mismatch:**
 - `SIMS[sim].size` in `pygame/index.html` must match the `pygame.display.set_mode()` dimensions in `main.py`
 - If they differ, pygame-ce may render at the wrong resolution or clip content
-- All 11 sims have been verified to match
+- All 12 sims have been verified to match
 
 **User Refreshes During Gameplay:**
 - Game restarts from initial state (entire Pyodide runtime reloads)
@@ -531,7 +579,7 @@ No `packages` declaration — numpy was eliminated from the converted code.
 - Each tab consumes ~50-100 MB memory for Pyodide runtime
 
 **Mobile / Touch Devices:**
-- Canvas has `tabindex="0"` for keyboard focus; focus is set programmatically in `hideLoading()` at line 438
+- Canvas has `tabindex="0"` for keyboard focus; focus is set programmatically in `hideLoading()` at line 439
 - Keyboard events (arrow keys, spacebar) do not fire on touch screens — keyboard-only sims (Moving Square, Jumping Square, Paint Board) are non-functional on mobile
 - Mouse sims (Paint Random Color) may work via tap events if pygame-ce maps touch → mouse
 - No mobile-specific handling implemented
@@ -539,7 +587,7 @@ No `packages` declaration — numpy was eliminated from the converted code.
 **Slow Network:**
 - Pyodide + pygame-ce download is ~15-20 MB on first visit; loading overlay remains until `py:ready` fires
 - Subsequent visits use browser cache — load time drops to seconds
-- 30-second timeout fallback at line 450 hides overlay even if `py:ready` never fires
+- 30-second timeout fallback at line 451 hides overlay even if `py:ready` never fires
 
 ---
 
@@ -547,7 +595,7 @@ No `packages` declaration — numpy was eliminated from the converted code.
 
 ### Script Tag Injection (Core Player Mechanism)
 
-**File:** `pygame/index.html:424-431`
+**File:** `pygame/index.html:425-432`
 
 ```javascript
 // Inject <script type="py-game"> in the body (after canvas, per PyScript docs)
@@ -566,7 +614,7 @@ document.body.appendChild(tag);
 
 ### Canvas Dimension Pre-Sizing
 
-**File:** `pygame/index.html:418-422`
+**File:** `pygame/index.html:419-423`
 
 ```javascript
 // Set canvas dimensions to match original pygame.display.set_mode()
@@ -583,7 +631,7 @@ if (meta.size) {
 
 ### Loading Overlay — Triple-Trigger Hide
 
-**File:** `pygame/index.html:435-450`
+**File:** `pygame/index.html:436-451`
 
 ```javascript
 function hideLoading() {
@@ -610,7 +658,7 @@ setTimeout(() => hideLoading(), 30000);
 
 ### Dual-Mode Execution Pattern
 
-**File:** `pygame/moving-square/main.py:51-57` (representative — all 11 sims identical)
+**File:** `pygame/moving-square/main.py:51-57` (representative — all 12 sims identical)
 
 ```python
 # Detect environment: browser (Pyodide) has a running loop, local Python does not
@@ -643,7 +691,7 @@ class _NoSound:
 
 ### Sim Listing Fallback (No ?sim= Parameter)
 
-**File:** `pygame/index.html:452-498`
+**File:** `pygame/index.html:453-501`
 
 ```javascript
 } else {
@@ -660,6 +708,7 @@ class _NoSound:
         'moving-square', 'jumping-square', 'pendulum', 'sine-wave',
         'sierpinski-triangle', 'paint-board', 'paint-random-screen',
         'paint-random-color', 'rgb-strips', 'first-game', 'minesweeper',
+        'rgb-sierpinski',
     ]);
     // ... renders cards with 'sim-card--soon' class if not in implemented set
 }
@@ -684,6 +733,13 @@ poetry run python pygame/paint-random-color/main.py
 poetry run python pygame/rgb-strips/main.py
 poetry run python pygame/first-game/main.py
 poetry run python pygame/minesweeper/main.py
+poetry run python pygame/rgb-sierpinski/main.py
+```
+
+**Unit tests** (cover only `rgb-sierpinski/chaos.py`):
+
+```bash
+poetry run pytest
 ```
 
 **What happens locally:**
@@ -716,12 +772,12 @@ poetry run python pygame/minesweeper/main.py
 - Flow doc: `docs/feature-flow/turtle-simulations-flow.md`
 
 **Landing Page Gallery:**
-- Flow: User visits `index.html` → Sees Pygame section with 11 cards → Clicks card → Navigates to `pygame/?sim=<name>`
-- File: `index.html:83-139`
+- Flow: User visits `index.html` → Sees Pygame section with 12 cards → Clicks card → Navigates to `pygame/?sim=<name>`
+- File: `index.html:83-144`
 - Styling: `assets/style.css` (dark theme with orange `#ff6b35` accent for pygame cards)
 
 **Planning Document:**
-- `docs/planning/pygame-projects.md` — full conversion notes for all 11 sims, per-project adaptation details, frame rate conversion rules, risk mitigations
+- `docs/planning/pygame-projects.md` — full conversion notes for the 11 ported sims (historical record; RGB Sierpinski, added later, is not covered), per-project adaptation details, frame rate conversion rules, risk mitigations
 
 **Deployment:**
 - Deployed to GitHub Pages at `dev-arctik.github.io/py-playground/`

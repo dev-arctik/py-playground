@@ -23,6 +23,7 @@
             'rgb-strips':          { title: 'RGB Strips',            desc: 'Animated RGB color strips',                                size: [675, 600] },
             'first-game':          { title: 'First Game',            desc: 'Side-scrolling shooter',           config: true,            size: [500, 480] },
             'minesweeper':         { title: 'Minesweeper',           desc: 'Classic minesweeper game',         config: true,            size: [400, 440] },
+            'rgb-sierpinski':      { title: 'RGB Sierpinski Triangle', desc: 'Chaos game with red, green and blue corners; each dot blends by distance', config: true, size: [600, 540] },
         };
 
         const sim = new URLSearchParams(location.search).get('sim');
@@ -467,6 +468,7 @@
                 'moving-square', 'jumping-square', 'pendulum', 'sine-wave',
                 'sierpinski-triangle', 'paint-board', 'paint-random-screen',
                 'paint-random-color', 'rgb-strips', 'first-game', 'minesweeper',
+                'rgb-sierpinski',
             ]);
 
             const listing = document.createElement('div');

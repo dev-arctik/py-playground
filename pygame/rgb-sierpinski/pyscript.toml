@@ -1,0 +1,5 @@
+# RGB Sierpinski — PyScript config
+# Copies the pure-maths module into Pyodide's working directory so main.py can `import chaos`
+
+[files]
+"./chaos.py" = "./chaos.py"

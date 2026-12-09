@@ -40,10 +40,15 @@ py-playground/                     # Target structure (to be created during impl
 │   │   ├── main.py
 │   │   ├── pyscript.toml
 │   │   └── assets/
-│   └── minesweeper/            # Has pyscript.toml + assets/
+│   ├── minesweeper/            # Has pyscript.toml + assets/
+│   │   ├── main.py
+│   │   ├── pyscript.toml
+│   │   └── assets/
+│   └── rgb-sierpinski/         # Original sim; pyscript.toml maps chaos.py into Pyodide
 │       ├── main.py
-│       ├── pyscript.toml
-│       └── assets/
+│       ├── chaos.py            # Pure maths, unit-tested in tests/
+│       └── pyscript.toml
+├── tests/                      # pytest (`poetry run pytest`)
 ├── docs/
 │   ├── planning/
 │   │   ├── turtle-projects.md
@@ -89,7 +94,7 @@ py-playground/                     # Target structure (to be created during impl
 
 ### Pygame simulations
 - Each sim is a folder in `pygame/<name>/` containing `main.py`
-- Only First Game and Minesweeper need `pyscript.toml` + `assets/`
+- Only First Game and Minesweeper need `pyscript.toml` + `assets/`; RGB Sierpinski uses `pyscript.toml` to ship its `chaos.py` helper module
 - Match original frame rates: `delay(ms)` → `await asyncio.sleep(ms/1000)`, `clock.tick(fps)` → `await asyncio.sleep(1/fps)`
 - Local cleanup: `pygame.quit()` in the `except RuntimeError` block (see dual-mode pattern above)
 - Use `pygame.font.Font(None, size)` instead of `SysFont` (no system fonts in browser)
@@ -150,7 +155,7 @@ All original Python code lives in `github.com/dev-arctik/` repos:
 
 **PyScript (pygame player):**
 - CDN: `https://pyscript.net/releases/2025.3.1/core.js`
-- Update in `pygame/index.html` — test all 11 pygame sims before committing
+- Update in `pygame/index.html` — test all 12 pygame sims before committing
 
 **When to upgrade:** critical security fixes, compatibility issues, or a new release unblocks "coming soon" projects
 **If any sim breaks:** revert the upgrade or fix the compatibility issue first

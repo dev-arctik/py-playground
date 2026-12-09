@@ -25,6 +25,12 @@ These repos contained the original Python source code. Each has been ported to r
 | `dev-arctik/Python-Game` | Pygame | First Game |
 | `dev-arctik/python-minesweeper` | Pygame | Minesweeper |
 
+### Original simulations (written for this site)
+
+| Simulation | Type | What it shows |
+|---|---|---|
+| RGB Sierpinski Triangle | Pygame | Chaos game whose corners are pure red, green and blue; each dot is coloured by its barycentric weights, so the fractal blends through yellow, magenta and cyan |
+
 ## How does Python run in a browser?
 
 Browsers only execute JavaScript natively. To run Python, we need a bridge — that's where **Pyodide** and **PyScript** come in.
@@ -68,7 +74,7 @@ Browser loads Pyodide → loads RPi turtle wheel → runs your Python code
 
 Each simulation draws progressively — you can watch the turtle animate line by line, just like running it locally.
 
-**Pygame simulations** (coming soon) will use PyScript with `<script type="py-game">` to run [pygame-ce](https://pyga.me/) via Pyodide, rendering to an HTML `<canvas>` element.
+**Pygame simulations** use PyScript with `<script type="py-game">` to run [pygame-ce](https://pyga.me/) via Pyodide, rendering to an HTML `<canvas>` element.
 
 ## Running locally
 
@@ -82,8 +88,12 @@ poetry install
 poetry run python turtle/flower/main.py
 poetry run python turtle/fractal-tree/main.py
 
-# Run any pygame simulation (once converted)
+# Run any pygame simulation
 poetry run python pygame/moving-square/main.py
+poetry run python pygame/rgb-sierpinski/main.py
+
+# Run the unit tests
+poetry run pytest
 ```
 
 Requires Python 3.12+ and `python-tk` for turtle (install via `brew install python-tk@3.12` on macOS).
@@ -104,17 +114,20 @@ py-playground/
 │   ├── sierpinski-triangle/main.py
 │   ├── barnsley-fern/main.py
 │   └── fractal-tree/main.py
-├── pygame/                       # Coming soon
-│   └── ...
+├── pygame/
+│   ├── index.html                # Shared pygame player (PyScript)
+│   ├── moving-square/main.py     # ...one folder per sim (12 total)
+│   └── rgb-sierpinski/           # main.py (drawing) + chaos.py (maths) + pyscript.toml
+├── tests/                        # pytest unit tests (`poetry run pytest`)
 ├── pyproject.toml
-└── docs/planning/                # Conversion planning docs
+└── docs/                         # Planning, feature-flow and deployment docs
 ```
 
 ## Tech stack
 
 - **Runtime:** Pyodide (CPython → WebAssembly)
 - **Turtle rendering:** RPi Foundation SVG turtle wheel
-- **Pygame rendering:** PyScript + pygame-ce (planned)
+- **Pygame rendering:** PyScript + pygame-ce
 - **Hosting:** GitHub Pages
 - **Package manager:** Poetry (local development)
 - **Design:** Instrument Serif + IBM Plex Mono, dark theme
@@ -122,4 +135,4 @@ py-playground/
 ## Status
 
 - [x] 7 turtle simulations — all working
-- [ ] 11 pygame simulations — coming soon
+- [x] 12 pygame simulations — all working (11 ports + RGB Sierpinski Triangle)
